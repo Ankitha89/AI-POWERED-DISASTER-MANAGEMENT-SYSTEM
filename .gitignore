@@ -57,3 +57,7 @@ coverage/
 
 # Historical record-level predictions
 /backend/ml_engine/evaluation/results/*predictions.csv
+
+# Allow safe environment templates
+!/backend/.env.example
+!/frontend/.env.example
