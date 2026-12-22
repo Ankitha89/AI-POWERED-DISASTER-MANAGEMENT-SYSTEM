@@ -17,7 +17,10 @@ from database.supabase_client import (
     get_authenticated_client
 )
 
-from database.authorization import require_government
+from database.authorization import (
+    require_government,
+    require_ground_report_user
+)
 
 from database.ai_data_service import get_disaster_ai_data
 
@@ -104,6 +107,86 @@ def government_required(function):
             )
             return jsonify({
                 "error": "Disaster AI service failed"
+            }), 500
+
+    return wrapper
+
+
+
+
+def ground_report_user_required(function):
+
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+
+        authorization = request.headers.get(
+            "Authorization", ""
+        )
+
+        parts = authorization.split()
+
+        if len(parts) != 2 or parts[0].lower() != "bearer":
+            return jsonify({
+                "error": "Authentication required"
+            }), 401
+
+        access_token = parts[1]
+
+        try:
+            get_authenticated_client(access_token)
+
+        except Exception:
+            return jsonify({
+                "error": "Invalid or unavailable session"
+            }), 401
+
+        try:
+            client, user_id, role = require_ground_report_user(
+                access_token
+            )
+
+        except PermissionError:
+            return jsonify({
+                "error": "Approved Government or Citizen access required"
+            }), 403
+
+        except Exception:
+            current_app.logger.exception(
+                "Ground report authorization failed"
+            )
+            return jsonify({
+                "error": "Authorization service failed"
+            }), 500
+
+        try:
+            return function(
+                client, user_id, role, *args, **kwargs
+            )
+
+        except ValueError:
+            return jsonify({
+                "error": "Invalid ground report input"
+            }), 400
+
+        except APIError as exc:
+            if str(exc.code) == "42501":
+                return jsonify({
+                    "error": "Ground report operation not authorized"
+                }), 403
+
+            current_app.logger.exception(
+                "Ground report database operation failed"
+            )
+            return jsonify({
+                "error": "Ground report service failed"
+            }), 500
+
+        except Exception:
+            current_app.logger.exception(
+                "Ground report service failed"
+            )
+            return jsonify({
+                "error": "Ground report service failed"
             }), 500
 
     return wrapper
@@ -385,8 +468,8 @@ def allocation_plan_details(client, plan_id):
     "/api/disasters/<uuid:disaster_id>/ground-reports",
     methods=["POST"]
 )
-@government_required
-def submit_ground_report(client, disaster_id):
+@ground_report_user_required
+def submit_ground_report(client, user_id, role, disaster_id):
 
     body = request.get_json(silent=True)
 
@@ -429,14 +512,17 @@ def submit_ground_report(client, disaster_id):
     "/api/disasters/<uuid:disaster_id>/ground-reports",
     methods=["GET"]
 )
-@government_required
-def retrieve_ground_reports(client, disaster_id):
+@ground_report_user_required
+def retrieve_ground_reports(client, user_id, role, disaster_id):
 
     query = (
         client.table("ground_reports")
         .select("*")
         .eq("disaster_id", str(disaster_id))
     )
+
+    if role == "citizen":
+        query = query.eq("submitted_by", str(user_id))
 
     status = request.args.get("status")
 
