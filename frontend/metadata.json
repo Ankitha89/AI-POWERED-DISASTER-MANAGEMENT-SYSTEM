@@ -1,0 +1,6 @@
+{
+  "name": "AI-Powered Multi-Disaster Monitoring and Dynamic Resource Allocation System",
+  "description": "Coordinated multi-disaster monitoring, village severity assessment, relief centre management, road accessibility tracking, and dynamic resource allocation dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

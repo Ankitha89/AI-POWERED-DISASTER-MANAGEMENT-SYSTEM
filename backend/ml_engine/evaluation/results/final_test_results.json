@@ -1,0 +1,37 @@
+{
+    "selected_configuration": "random_forest_log",
+    "model_sha256": "84f2cc0fec403bb77308ba287b450ea9bf06f10774c534ab9682f0f25a272214",
+    "test_records": 303,
+    "test_period": "2023-2025",
+    "model_test_metrics": {
+        "MAE": 2371.7976292584726,
+        "RMSE": 32980.433908945044,
+        "RMSLE": 1.706074344224413,
+        "R2": 0.015474793031038048
+    },
+    "baseline_test_metrics": {
+        "MAE": 2466.5577557755773,
+        "RMSE": 33327.978083961476,
+        "RMSLE": 1.969257163659938,
+        "R2": -0.005384171746545263
+    },
+    "improvement_percent": {
+        "MAE": 3.8417963777746045,
+        "RMSE": 1.042800058680072,
+        "RMSLE": 13.364573418455409
+    },
+    "additional_metrics": {
+        "mean_bias": -2084.1057538869372,
+        "median_absolute_error": 29.220003153036764,
+        "underestimation_percent": 41.914191419141915,
+        "overestimation_percent": 58.08580858085809,
+        "maximum_absolute_error": 569775.0407308812
+    },
+    "unknown_country_records": 15,
+    "india_test_records": 5,
+    "beats_baseline_MAE": true,
+    "model_retrained": false,
+    "test_evaluated": true,
+    "operational_use_approved": false,
+    "automatic_resource_allocation": false
+}

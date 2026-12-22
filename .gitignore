@@ -1,0 +1,59 @@
+# Environment and credentials
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*secrets*.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node and frontend builds
+node_modules/
+dist/
+build/
+coverage/
+
+# System and editor files
+.DS_Store
+.vscode/
+.idea/
+*.log
+
+# Backups and archives
+*backup*
+*.bak*
+*.zip
+*.tar.gz
+
+# Original member submissions
+/member1/
+/member2/
+/member3/
+/member3_latest/
+/member4/
+
+# Historical datasets - local only
+/backend/ml_engine/datasets/
+
+# Local development reports
+/*.txt
+/backend/ai_module_review.txt
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Experimental ML models - retain locally
+/backend/ml_engine/models/*.joblib
+!/backend/ml_engine/models/selected_injury_model.joblib
+
+# Historical record-level predictions
+/backend/ml_engine/evaluation/results/*predictions.csv

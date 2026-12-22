@@ -1,0 +1,83 @@
+{
+    "model_name": "Historical Disaster Injury Impact Estimation",
+    "selected_configuration": "random_forest_log",
+    "algorithm": "Random Forest Regressor",
+    "target_transform": "log1p",
+    "target": "injured",
+    "features": [
+        "disaster_type",
+        "country",
+        "affected_population_log",
+        "month_sin",
+        "month_cos"
+    ],
+    "selection_metric": "validation_MAE",
+    "training_records": 1108,
+    "validation_records": 251,
+    "training_period": "2000-2019",
+    "validation_period": "2020-2022",
+    "test_period": "2023-2025",
+    "hyperparameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": 10,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 3,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 300,
+        "n_jobs": -1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    },
+    "validation_metrics": {
+        "MAE": 186.10949352590333,
+        "RMSE": 902.0972863623715,
+        "RMSLE": 1.5830346841001133,
+        "R2": 0.44410928628936064
+    },
+    "baseline_validation_metrics": {
+        "MAE": 234.80478087649402,
+        "RMSE": 1226.8574177572455,
+        "RMSLE": 1.877623958356024,
+        "R2": -0.028184026225044345
+    },
+    "MAE_improvement_percent": 20.738626857944656,
+    "dataset_source": "EM-DAT",
+    "reporting_level": "Country-event",
+    "positive_injury_records_only": true,
+    "test_evaluated": true,
+    "selection_frozen": true,
+    "model_sha256": "84f2cc0fec403bb77308ba287b450ea9bf06f10774c534ab9682f0f25a272214",
+    "operational_use_approved": false,
+    "automatic_resource_allocation": false,
+    "limitations": [
+        "Country-level historical disaster records",
+        "Only positive reported injury counts",
+        "Limited Indian disaster representation",
+        "Potential underestimation of extreme events",
+        "Affected population may represent final impact",
+        "Not validated for individual villages"
+    ],
+    "test_records": 303,
+    "test_metrics": {
+        "MAE": 2371.7976292584726,
+        "RMSE": 32980.433908945044,
+        "RMSLE": 1.706074344224413,
+        "R2": 0.015474793031038048
+    },
+    "baseline_test_metrics": {
+        "MAE": 2466.5577557755773,
+        "RMSE": 33327.978083961476,
+        "RMSLE": 1.969257163659938,
+        "R2": -0.005384171746545263
+    },
+    "test_MAE_improvement_percent": 3.8417963777746045
+}

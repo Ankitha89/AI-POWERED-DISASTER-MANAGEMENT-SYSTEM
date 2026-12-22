@@ -1,0 +1,284 @@
+import { supabase } from './supabaseClient';
+import { liveApi } from './liveApi';
+import type { UserAccount } from '../types/disaster';
+
+export interface GovernmentRegistrationInput {
+  fullName: string;
+  organization: string;
+  mobile: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+// Retrieve and verify approved Government user
+
+async function getGovernmentUser(): Promise<UserAccount> {
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error(
+      'No valid authenticated user found.'
+    );
+  }
+
+  const {
+    data: profile,
+    error: profileError,
+  } = await supabase
+    .from('profiles')
+    .select('id, full_name, email, role, status')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError || !profile) {
+    throw new Error(
+      'Unable to retrieve your account profile.'
+    );
+  }
+
+  if (
+    profile.status === 'pending'
+  ) {
+    throw new Error(
+      'Your account is pending administrator approval.'
+    );
+  }
+
+  if (profile.role !== 'government') {
+    throw new Error(
+      'This account is not authorized for Government access.'
+    );
+  }
+
+  if (profile.status !== 'approved') {
+    throw new Error(
+      'Your Government account is not approved.'
+    );
+  }
+
+  // Verify Government authorization through Flask
+
+  await liveApi.government.verify();
+
+  return {
+    id: user.id,
+    fullName: profile.full_name,
+    email: user.email || profile.email || '',
+    role: 'government',
+    organization: 'Government Authority',
+    jurisdiction: 'Not assigned',
+    volunteerActive: false,
+  };
+}
+
+export const authService = {
+
+  // GOVERNMENT REGISTRATION
+
+  async registerGovernment(
+    input: GovernmentRegistrationInput
+  ): Promise<void> {
+
+    const fullName = input.fullName.trim();
+
+    const organization =
+      input.organization.trim();
+
+    const mobile = input.mobile.trim();
+
+    const email =
+      input.email.trim().toLowerCase();
+
+    // Validate full name
+
+    if (!fullName || fullName.length > 150) {
+      throw new Error(
+        'Please enter a valid full name.'
+      );
+    }
+
+    // Validate organization
+
+    if (
+      !organization ||
+      organization.length > 200
+    ) {
+      throw new Error(
+        'Please enter a valid organization or agency.'
+      );
+    }
+
+    // Corrected mobile number validation
+
+    if (!/^[+]?[0-9]{10,15}$/.test(mobile)) {
+      throw new Error(
+        'Please enter a valid mobile number.'
+      );
+    }
+
+    // Corrected email validation
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error(
+        'Please enter a valid email address.'
+      );
+    }
+
+    // Validate password
+
+    if (input.password.length < 8) {
+      throw new Error(
+        'Password must contain at least 8 characters.'
+      );
+    }
+
+    // Validate password confirmation
+
+    if (
+      input.password !== input.confirmPassword
+    ) {
+      throw new Error(
+        'Passwords do not match.'
+      );
+    }
+
+    // Ensure no existing authenticated session
+
+    const {
+      data: { session: existingSession },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+
+    if (sessionError) {
+      throw new Error(
+        'Unable to verify the current session. Please try again.'
+      );
+    }
+
+    if (existingSession) {
+      throw new Error(
+        'Please sign out before registering a new account.'
+      );
+    }
+
+    // Create Supabase authentication account
+
+    const { data, error } =
+      await supabase.auth.signUp({
+        email,
+        password: input.password,
+
+        options: {
+          data: {
+            full_name: fullName,
+            organization: organization,
+            mobile_number: mobile,
+            requested_role: 'government',
+          },
+        },
+      });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    // Prevent registration from creating
+    // an operational login session
+
+    if (data.session) {
+
+      const { error: signOutError } =
+        await supabase.auth.signOut({
+          scope: 'local',
+        });
+
+      if (signOutError) {
+        throw new Error(
+          'Registration submitted, but session cleanup failed. Please sign out before continuing.'
+        );
+      }
+    }
+  },
+
+  // GOVERNMENT LOGIN
+
+  async loginGovernment(
+    email: string,
+    password: string
+  ): Promise<UserAccount> {
+
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+    if (error || !data.session) {
+      throw new Error(
+        error?.message ||
+        'Government authentication failed.'
+      );
+    }
+
+    try {
+
+      return await getGovernmentUser();
+
+    } catch (error) {
+
+      await supabase.auth.signOut({
+        scope: 'local',
+      });
+
+      throw error;
+    }
+  },
+
+  // RESTORE EXISTING SESSION
+
+  async restoreSession(): Promise<UserAccount | null> {
+
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.getSession();
+
+    if (error || !session) {
+      return null;
+    }
+
+    try {
+
+      return await getGovernmentUser();
+
+    } catch {
+
+      await supabase.auth.signOut({
+        scope: 'local',
+      });
+
+      return null;
+    }
+  },
+
+  // LOGOUT
+
+  async logout(): Promise<void> {
+
+    const { error } =
+      await supabase.auth.signOut({
+        scope: 'local',
+      });
+
+    if (error) {
+      throw new Error(
+        'Unable to sign out successfully.'
+      );
+    }
+  },
+};

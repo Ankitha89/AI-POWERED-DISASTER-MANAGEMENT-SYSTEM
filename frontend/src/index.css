@@ -1,0 +1,149 @@
+
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: #172B4D;
+  background-color: #F5F7FB;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #F5F7FB;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display {
+  font-family: var(--font-display);
+  color: #102A43;
+}
+
+button {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #2878C8;
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background-color: #D6E9FA;
+  color: #102A43;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =================================
+   SIDEBAR BRANDING
+================================= */
+
+aside {
+  background-color: #101F35;
+  color: #FFFFFF;
+}
+
+/* Prevent global heading color from affecting sidebar branding */
+aside .sidebar-brand-title {
+  color: #FFFFFF !important;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+aside .sidebar-brand-subtitle {
+  color: #93C5FD;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* Sidebar scrollbar */
+aside::-webkit-scrollbar {
+  width: 5px;
+}
+
+aside::-webkit-scrollbar-track {
+  background: #101F35;
+}
+
+aside::-webkit-scrollbar-thumb {
+  background: #34465F;
+  border-radius: 10px;
+}
+
+aside::-webkit-scrollbar-thumb:hover {
+  background: #4B6585;
+}
+
+/* Workspace card */
+.sidebar-workspace {
+  background-color: #1D2D43;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+/* Active navigation */
+.sidebar-active {
+  background-color: #2563EB;
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+/* Smooth navigation hover */
+aside nav button {
+  transition: background-color 0.2s ease,
+              color 0.2s ease,
+              transform 0.2s ease;
+}
+
+/* Print styling */
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+  }
+}

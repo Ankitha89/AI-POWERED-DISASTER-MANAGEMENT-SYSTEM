@@ -1,0 +1,21 @@
+{
+    "model": "Median Baseline",
+    "target": "injured",
+    "strategy": "median",
+    "training_records": 1108,
+    "validation_records": 251,
+    "baseline_prediction": 35.0,
+    "training_metrics": {
+        "MAE": 1510.268953068592,
+        "RMSE": 16487.371559920448,
+        "RMSLE": 2.0179743276177105,
+        "R2": -0.008208979782661885
+    },
+    "validation_metrics": {
+        "MAE": 234.80478087649402,
+        "RMSE": 1226.8574177572455,
+        "RMSLE": 1.877623958356024,
+        "R2": -0.028184026225044345
+    },
+    "test_evaluated": false
+}
