@@ -1,0 +1,93 @@
+# Member 3 – Core Backend and Database Management
+
+## Project
+AI-Powered Multi-Disaster Monitoring and Dynamic Resource Allocation System
+
+## Contribution Overview
+Verified backend authentication, role-based authorization, database security, disaster management, ground report validation and API integration using Flask, Python and Supabase.
+
+## 1. Authentication and Authorization
+
+- Government login verified.
+- Citizen login verified.
+- Approved government authorization verified.
+- Approved citizen authorization verified.
+- Citizen access to government authorization functions denied.
+
+## 2. Disaster Management
+
+- Government CRUD operations successfully tested.
+- Active disaster and affected village registration verified.
+- Resolved, closed, missing and nonexistent disaster references rejected.
+- Protected assessment fields remain NULL during village registration.
+- All seven registration security tests passed.
+- Temporary test records successfully removed.
+
+## 3. Ground Report Management
+
+- All eight ground report validator tests passed.
+- Approved report validation verified.
+- Unapproved and rejected report blocking verified.
+- Modified assessment data detection verified.
+- Citizen report options API verified.
+
+## 4. Ground Report Verification Security
+
+- Citizen approval requests rejected with HTTP 403.
+- Citizen rejection requests rejected with HTTP 403.
+- Existing government verification implementation reviewed.
+
+## 5. Database Security
+
+Row Level Security confirmed on:
+
+- profiles
+- disasters
+- affected_villages
+- ground_reports
+
+Citizen report isolation testing returned two owned reports and zero reports belonging to other users.
+
+Government report visibility testing returned 19 reports belonging to two distinct owners.
+
+## 6. API and Database Integration
+
+Disaster data API tests:
+
+| Test | HTTP status | Result |
+|---|---|---|
+| Missing authentication | 401 | Passed |
+| Invalid token | 401 | Passed |
+| Valid authentication | 200 | Passed |
+
+Linked database verification:
+
+| Entity | Records |
+|---|---:|
+| Disasters | 1 |
+| Affected villages | 2 |
+| Roads | 4 |
+| Relief centres | 2 |
+| Inventory | 6 |
+
+## 7. Contribution Files
+
+- test_ground_report_validator.py
+- test_citizen_authorization.py
+- test_citizen_rls.py
+- test_government_report_visibility.py
+- test_citizen_report_api.py
+- test_citizen_verification_security.py
+
+## 8. Remaining Verification
+
+- New citizen registration.
+- Account approval workflow.
+- Pending account access restrictions.
+- Live citizen ground report submission.
+- Government report approval and rejection.
+- Database approval and validation function inspection.
+
+## Conclusion
+
+Backend authentication, approved-account authorization, disaster management, linked database retrieval and selected database security mechanisms were successfully tested. Remaining verification activities require further testing before the complete backend can be certified.

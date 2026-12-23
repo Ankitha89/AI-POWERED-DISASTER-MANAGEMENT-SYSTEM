@@ -48,7 +48,6 @@ village_b = next(
 )
 
 print("Village retrieval: PASSED")
-
 # TEST 1: Overall disaster verification
 
 result = validate_approved_ground_reports(
@@ -58,14 +57,15 @@ result = validate_approved_ground_reports(
 )
 
 assert result["total_villages"] == 2
-assert result["verified_count"] == 1
-assert result["blocked_count"] == 1
-assert result["allocation_allowed"] is False
+assert result["verified_count"] == 2
+assert result["blocked_count"] == 0
+assert result["allocation_allowed"] is True
 
 print("Disaster verification: PASSED")
 print("Verified villages:", result["verified_count"])
 print("Blocked villages:", result["blocked_count"])
 print("Allocation allowed:", result["allocation_allowed"])
+
 
 # TEST 2: Approved village
 
@@ -79,13 +79,15 @@ assert result["verified_count"] == 1
 assert result["allocation_allowed"] is True
 
 print("Approved village validation: PASSED")
+# TEST 3: Simulate unapproved village
 
-# TEST 3: Unapproved village
+unapproved_village = deepcopy(village_b)
+unapproved_village["approved_report_id"] = None
 
 result = validate_approved_ground_reports(
     client,
     disaster_id,
-    [village_b]
+    [unapproved_village]
 )
 
 assert result["blocked_count"] == 1
