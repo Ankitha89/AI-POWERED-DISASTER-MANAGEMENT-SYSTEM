@@ -85,7 +85,7 @@ Configure the Supabase URL and publishable key.
 
 Keep the following settings:
 
-    VITE_FLASK_API_URL=http://localhost:5001
+    VITE_FLASK_API_URL=http://localhost:5001/api
     VITE_USE_LIVE_API=true
 
 Start the frontend:
