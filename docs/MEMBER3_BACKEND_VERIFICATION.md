@@ -152,3 +152,105 @@ Disaster: TEST-MEMBER3-36dad303
 Disaster ID: 36dad303-ad13-487e-bca7-24ed07185476
 
 Cleanup remains pending. The attempted temporary village insertion failed, and its absence was confirmed.
+
+## Final Team Verification - December 24, 2026
+
+### Account Approval Verification
+
+All seven live tests passed:
+
+- Dedicated pending applicant verification.
+- Pending applicant self-approval prevention.
+- Unauthorized citizen approval prevention.
+- Government privilege escalation prevention.
+- Mismatched requested role prevention.
+- Authorized volunteer account approval.
+- Duplicate account approval prevention.
+
+The temporary applicant was restored to its original
+pending government applicant state.
+
+### Secure Village Registration and Database Security
+
+All 16 live tests passed:
+
+- Government disaster creation.
+- Authorized village registration.
+- Protected assessment fields remain NULL.
+- Initial village row version verification.
+- Unauthorized citizen insertion prevention.
+- Pending applicant insertion prevention.
+- Protected assessment field insertion prevention.
+- Direct government assessment update prevention.
+- Direct citizen village update prevention.
+- Direct profile privilege escalation prevention.
+- Ground report ownership and pending defaults.
+- Direct citizen report approval prevention.
+- Direct government report approval prevention.
+- Unauthorized ground report deletion prevention.
+- Village data integrity verification.
+- Ground report verification data integrity.
+
+An additional check confirmed that unauthorized
+village insertion attempts created no records.
+
+Citizen and pending applicant insertion attempts
+were rejected by the registration trigger with
+SQLSTATE 23503. Other tested permission violations
+returned SQLSTATE 42501.
+
+### Database Security Hardening
+
+The following unnecessary privileges were revoked
+from anon and authenticated on public.disasters:
+
+- TRUNCATE
+- TRIGGER
+- REFERENCES
+
+Applied SQL:
+
+REVOKE TRUNCATE, TRIGGER, REFERENCES
+ON TABLE public.disasters
+FROM anon, authenticated;
+
+All six effective privilege checks returned false.
+Existing RLS policies and CRUD grants were preserved.
+Subsequent government disaster creation and deletion
+were successfully verified.
+
+### Temporary Data Cleanup
+
+All isolated test records were removed.
+
+- Remaining temporary disasters: 0
+- Remaining temporary villages: 0
+- Remaining temporary ground reports: 0
+
+The existing Ballari Flood demonstration records
+were not targeted by the cleanup operation.
+
+### Final Verification Summary
+
+- Account approval tests: 7/7 passed.
+- Village registration and security tests: 16/16 passed.
+- Total additional live tests: 23/23 passed.
+- Temporary account restoration: Completed.
+- Temporary record cleanup: Completed.
+- Database privilege correction: Completed.
+
+Previously verified citizen reporting, government
+approval and rejection, and severity assessment
+results remain applicable to the unchanged
+operational implementation.
+
+New citizen registration remains deferred due to
+the Supabase email rate limit.
+
+Member 3 development and planned verification
+for the current demonstration scope are complete.
+Final combined system regression testing remains
+pending.
+
+These results do not constitute comprehensive
+database security certification.
