@@ -14,7 +14,7 @@ import { authService } from '../services/authService';
 import type { UserRole } from '../types/disaster';
 
 export const AuthPage: React.FC = () => {
-  const { loginGovernment, authLoading } = useApp();
+  const { loginGovernment, loginCitizen, authLoading } = useApp();
 
   const [busy, setBusy] = useState(false);
 
@@ -41,6 +41,9 @@ export const AuthPage: React.FC = () => {
   const isGovernment = selectedRole === 'government';
 
   const isRegister = mode === 'register';
+  const isCitizen = selectedRole === 'citizen';
+  const canAuthenticate =
+    isGovernment || (isCitizen && !isRegister);
 
   const isDisabled = busy || authLoading;
 
@@ -74,7 +77,7 @@ export const AuthPage: React.FC = () => {
     if (
       requestLock.current ||
       isDisabled ||
-      !isGovernment
+      !canAuthenticate
     ) {
       return;
     }
@@ -116,7 +119,11 @@ export const AuthPage: React.FC = () => {
         setMode('login');
 
       } else {
-        await loginGovernment(email, password);
+        if (isCitizen) {
+          await loginCitizen(email, password);
+        } else {
+          await loginGovernment(email, password);
+        }
       }
 
     } catch (err) {
@@ -227,7 +234,9 @@ export const AuthPage: React.FC = () => {
 
               {isGovernment
                 ? '4 operational modules · 8 module previews'
-                : 'Portal integration planned for the next phase'}
+                : isCitizen
+                  ? 'Live ground reporting and verification tracking'
+                  : 'Portal integration planned for the next phase'}
 
             </p>
 
@@ -384,7 +393,7 @@ export const AuthPage: React.FC = () => {
 
             {/* UNAVAILABLE ROLE NOTICE */}
 
-            {!isGovernment && (
+            {!canAuthenticate && (
               <div className="flex items-start gap-3
                 p-4 rounded-lg border
                 border-[#DCE6F2] bg-[#F4F8FC]">
@@ -419,7 +428,7 @@ export const AuthPage: React.FC = () => {
 
             {/* GOVERNMENT FORM */}
 
-            {isGovernment && (
+            {canAuthenticate && (
               <>
 
                 {/* REGISTRATION DETAILS */}
@@ -520,7 +529,7 @@ export const AuthPage: React.FC = () => {
                       htmlFor="auth-email"
                       className={labelClass}
                     >
-                      Official Email
+                      {isCitizen ? 'Email Address' : 'Official Email'}
                     </label>
 
                     <input
@@ -621,7 +630,9 @@ export const AuthPage: React.FC = () => {
 
                     {isRegister
                       ? 'Government access requires administrator approval. Registration does not automatically grant government privileges.'
-                      : 'Only approved Government accounts can access the operational dashboard.'}
+                      : isCitizen
+                        ? 'Only approved Citizen accounts can submit and track reports.'
+                        : 'Only approved Government accounts can access the operational dashboard.'}
 
                   </p>
 
@@ -675,7 +686,7 @@ export const AuthPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={
-                  isDisabled || !isGovernment
+                  isDisabled || !canAuthenticate
                 }
                 className="inline-flex items-center
                   gap-2 px-5 py-2.5 text-sm
@@ -688,7 +699,7 @@ export const AuthPage: React.FC = () => {
               >
 
                 <span>
-                  {!isGovernment
+                  {!canAuthenticate
                     ? isRegister
                       ? 'Registration Unavailable'
                       : 'Sign In Unavailable'
@@ -700,10 +711,10 @@ export const AuthPage: React.FC = () => {
                         ? 'Please wait...'
                         : isRegister
                           ? 'Register Account'
-                          : 'Sign In to Dashboard'}
+                          : (isCitizen ? 'Sign In to Citizen Portal' : 'Sign In to Dashboard')}
                 </span>
 
-                {isGovernment && (
+                {canAuthenticate && (
                   <ArrowRight className="w-4 h-4" />
                 )}
 

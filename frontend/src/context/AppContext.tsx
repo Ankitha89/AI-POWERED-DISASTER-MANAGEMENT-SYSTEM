@@ -48,6 +48,7 @@ interface AppContextValue {
   activePage: PageId;
   setActivePage: (page: PageId) => void;
   loginGovernment: (email: string, password: string) => Promise<void>;
+  loginCitizen: (email: string, password: string) => Promise<void>;
   authLoading: boolean;
   liveDashboardData: LiveDisasterData | null;
   liveDashboardLoading: boolean;
@@ -355,7 +356,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     authService.restoreSession().then((restored) => {
       if (!mounted || version !== authVersion.current) return;
       setUser(restored);
-      setActivePageState(restored ? 'dashboard' : 'auth');
+      setActivePageState(
+        restored
+          ? restored.role === 'citizen'
+            ? 'citizen-portal'
+            : 'dashboard'
+          : 'auth'
+      );
     }).catch(() => {
       if (mounted && version === authVersion.current) setUser(null);
     }).finally(() => {
@@ -372,21 +379,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActivePageState('dashboard');
   };
 
-  const toggleVolunteerMode = (active?: boolean) => {
-    setUser((prev) => {
-      if (!prev || prev.role !== 'citizen') return prev;
-      const nextActive = typeof active === 'boolean' ? active : !prev.volunteerActive;
-      if (!nextActive && (activePage === 'villages' || activePage === 'volunteers')) {
-        setActivePageState('dashboard');
-      }
-      return {
-        ...prev,
-        volunteerActive: nextActive,
-        organization: nextActive
-          ? 'Rapid Response Volunteer Corps'
-          : ROLE_CONFIGS.citizen.defaultOrg,
-      };
-    });
+  const loginCitizen = async (email: string, password: string) => {
+    const version = ++authVersion.current;
+    const verified = await authService.loginCitizen(email, password);
+    if (version !== authVersion.current) return;
+    setUser(verified);
+    setActivePageState('citizen-portal');
+  };
+
+  // Volunteer mode is deferred for the current demonstration.
+  const toggleVolunteerMode = (_active?: boolean) => {
+    return;
   };
 
   const logout = () => {
@@ -738,6 +741,7 @@ const deleteVolunteer = (id: string) => {
         activePage,
         setActivePage,
         loginGovernment,
+        loginCitizen,
         authLoading,
         liveDashboardData,
         liveDashboardLoading,

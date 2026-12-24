@@ -89,24 +89,17 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
     id: 'citizen',
     label: 'Citizens & Volunteers',
     shortLabel: 'Citizen',
-    description: 'Unified community account: locate open shelters, passable roads, family QR passes, report incidents or donate—and switch to Volunteer Field Mode anytime.',
+    description: 'Approved citizen access to live disaster reporting and report verification status.',
     defaultOrg: 'Public Resident & Volunteer Portal',
     defaultUser: 'Ananya Deshmukh',
     defaultEmail: 'ananya.d@community-relief.org',
-    allowedPages: [
-      'dashboard',
-      'disasters',
-      'relief-centres',
-      'roads',
-      'families',
-      'citizen-portal',
-    ],
+    allowedPages: ['citizen-portal'],
     canWriteDisasters: false,
     canAllocateResources: false,
     canManageReliefCentres: false,
     canApproveGrants: false,
-    dashboardHeadline: 'Public Safety Advisory & Shelter Locator',
-    dashboardSubtitle: 'Live district advisories, nearest open relief shelters, passable roads, and community reporting.',
+    dashboardHeadline: 'Citizen Reporting Portal',
+    dashboardSubtitle: 'Submit ground reports and track government verification.',
   },
   funding: {
     id: 'funding',
@@ -136,8 +129,8 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
 
 export function getEffectiveAllowedPages(user: UserAccount | null): PageId[] {
   if (!user) return [];
-  if (user.role === 'citizen' && user.volunteerActive) {
-    return VOLUNTEER_MODE_PAGES;
+  if (user.role === 'citizen') {
+    return ['citizen-portal'];
   }
   return ROLE_CONFIGS[user.role].allowedPages;
 }
@@ -166,6 +159,6 @@ export const NAVIGATION_ITEMS: NavItemConfig[] = [
   { id: 'families', label: 'Family Registration & QR', section: 'Logistics & Field' },
   { id: 'ngos', label: 'NGO Management', section: 'Community & Analytics' },
   { id: 'volunteers', label: 'Volunteer Management', section: 'Community & Analytics' },
-  { id: 'citizen-portal', label: 'Citizen Reports & Donations', section: 'Community & Analytics' },
+  { id: 'citizen-portal', label: 'Citizen Ground Reports', section: 'Community & Analytics' },
   { id: 'reports', label: 'Reports & Analytics', section: 'Community & Analytics' },
 ];

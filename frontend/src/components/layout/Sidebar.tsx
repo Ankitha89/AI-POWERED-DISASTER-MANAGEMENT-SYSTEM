@@ -75,7 +75,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     user,
     activePage,
     setActivePage,
-    toggleVolunteerMode,
     logout,
     liveDashboardData,
   } = useApp();
@@ -192,7 +191,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           <button
             type="button"
-            onClick={() => handleSelect('dashboard')}
+            onClick={() => handleSelect(
+              user.role === 'citizen'
+                ? 'citizen-portal'
+                : 'dashboard'
+            )}
             className="w-full flex items-center gap-3
               text-left group"
           >
@@ -277,30 +280,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             </div>
 
-            {user.role === 'citizen' && (
-              <button
-                type="button"
-                onClick={() => toggleVolunteerMode()}
-                className={`w-full mt-3 px-3 py-2
-                  rounded-lg text-xs font-semibold
-                  flex items-center justify-between
-                  transition-colors ${
-                    user.volunteerActive
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-white/10 text-blue-100 hover:bg-white/15'
-                  }`}
-              >
-                <span>
-                  {user.volunteerActive
-                    ? 'Volunteer Mode Active'
-                    : 'Switch to Volunteer Mode'}
-                </span>
 
-                <span className="font-mono text-[10px]">
-                  {user.volunteerActive ? 'ON' : 'OFF'}
-                </span>
-              </button>
-            )}
 
           </div>
         </div>

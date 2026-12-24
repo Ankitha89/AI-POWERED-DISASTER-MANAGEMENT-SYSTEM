@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import { liveApi } from './liveApi';
+import { liveApi, requestLiveApi } from './liveApi';
 import type { UserAccount } from '../types/disaster';
 
 export interface GovernmentRegistrationInput {
@@ -71,6 +71,49 @@ async function getGovernmentUser(): Promise<UserAccount> {
     email: user.email || profile.email || '',
     role: 'government',
     organization: 'Government Authority',
+    jurisdiction: 'Not assigned',
+    volunteerActive: false,
+  };
+}
+
+
+async function getCitizenUser(): Promise<UserAccount> {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error('No valid authenticated user found.');
+  }
+
+  const { data: profile, error: profileError } =
+    await supabase
+      .from('profiles')
+      .select('id, full_name, email, role, status')
+      .eq('id', user.id)
+      .single();
+
+  if (profileError || !profile) {
+    throw new Error('Unable to retrieve your account profile.');
+  }
+
+  if (profile.status !== 'approved') {
+    throw new Error('Your account is not approved.');
+  }
+
+  if (profile.role !== 'citizen') {
+    throw new Error('This account is not authorized for Citizen access.');
+  }
+
+  await requestLiveApi<unknown>('/citizen/report-options');
+
+  return {
+    id: user.id,
+    fullName: profile.full_name,
+    email: user.email || profile.email || '',
+    role: 'citizen',
+    organization: 'Community Reporting Portal',
     jurisdiction: 'Not assigned',
     volunteerActive: false,
   };
@@ -239,6 +282,31 @@ export const authService = {
     }
   },
 
+
+  async loginCitizen(
+    email: string,
+    password: string
+  ): Promise<UserAccount> {
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+    if (error || !data.session) {
+      throw new Error(
+        error?.message || 'Citizen authentication failed.'
+      );
+    }
+
+    try {
+      return await getCitizenUser();
+    } catch (error) {
+      await supabase.auth.signOut({ scope: 'local' });
+      throw error;
+    }
+  },
+
   // RESTORE EXISTING SESSION
 
   async restoreSession(): Promise<UserAccount | null> {
@@ -254,7 +322,26 @@ export const authService = {
 
     try {
 
-      return await getGovernmentUser();
+      const { data: profile, error: profileError } =
+        await supabase
+          .from('profiles')
+          .select('role, status')
+          .eq('id', session.user.id)
+          .single();
+
+      if (profileError || profile?.status !== 'approved') {
+        throw new Error('Account access denied.');
+      }
+
+      if (profile.role === 'government') {
+        return await getGovernmentUser();
+      }
+
+      if (profile.role === 'citizen') {
+        return await getCitizenUser();
+      }
+
+      throw new Error('Account role is not enabled.');
 
     } catch {
 

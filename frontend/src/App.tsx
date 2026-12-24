@@ -160,7 +160,11 @@ const AppRouter: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setActivePage('dashboard')}
+            onClick={() => setActivePage(
+              user.role === 'citizen'
+                ? 'citizen-portal'
+                : 'dashboard'
+            )}
             className="mt-5 px-4 py-2 text-xs font-semibold
             text-white bg-[#0B1F3A] hover:bg-[#163661]
             rounded-lg transition-colors"
@@ -223,9 +227,9 @@ const AppRouter: React.FC = () => {
           : <VolunteerManagementPage />;
 
       case 'citizen-portal':
-        return SHOW_DEFERRED_PREVIEWS
-          ? <DeferredPagePreview page="citizen-portal" />
-          : <CitizenReportingPage />;
+        return user.role === 'citizen'
+          ? <CitizenReportingPage />
+          : <DeferredPagePreview page="citizen-portal" />;
 
       case 'reports':
         return SHOW_DEFERRED_PREVIEWS

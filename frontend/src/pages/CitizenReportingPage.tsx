@@ -1,381 +1,616 @@
-import React, { useState } from 'react';
-import { AlertCircle, HeartHandshake } from 'lucide-react';
-import { StatusText } from '../components/common/StatusText';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from 'react';
+
+import {
+  ClipboardPlus,
+  ClipboardList,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  RefreshCw,
+  ShieldCheck,
+  AlertTriangle,
+} from 'lucide-react';
+
 import { useApp } from '../context/AppContext';
-import { DisasterType, SeverityLevel } from '../types/disaster';
+
+import {
+  requestLiveApi,
+} from '../services/liveApi';
+
+import {
+  getGroundReports,
+} from '../services/groundReportService';
+
+import {
+  GroundReportForm,
+} from '../components/groundReports/GroundReportForm';
+
+import type {
+  GroundReport,
+  GroundReportStatus,
+} from '../types/groundReports';
+
+interface DisasterOption {
+  id: string;
+  name: string;
+  disaster_type: string;
+  location: string;
+  status: string;
+}
+
+interface VillageOption {
+  id: string;
+  disaster_id: string;
+  village_name: string;
+  district: string | null;
+  population: number | null;
+}
+
+interface OptionsResponse {
+  status: 'success';
+  data: {
+    disasters: DisasterOption[];
+    villages: VillageOption[];
+  };
+}
+
+type ReportFilter = 'all' | GroundReportStatus;
+
+const statusStyles: Record<GroundReportStatus, string> = {
+  pending: 'bg-amber-100 text-amber-800',
+  approved: 'bg-emerald-100 text-emerald-800',
+  rejected: 'bg-red-100 text-red-800',
+};
 
 export const CitizenReportingPage: React.FC = () => {
-  const {
-    user,
-    citizenReports,
-    submitCitizenReport,
-    updateCitizenReportStatus,
-    donations,
-    submitDonation,
-  } = useApp();
+  const { user } = useApp();
 
-  const [reporterName, setReporterName] = useState(user?.fullName || '');
-  const [villageOrArea, setVillageOrArea] = useState('');
-  const [disasterType, setDisasterType] = useState<DisasterType>('Flood');
-  const [urgency, setUrgency] = useState<SeverityLevel>('High');
-  const [description, setDescription] = useState('');
-  const [reportNotice, setReportNotice] = useState('');
+  const [disasters, setDisasters] =
+    useState<DisasterOption[]>([]);
 
-  const [donorName, setDonorName] = useState(user?.fullName || '');
-  const [donorType, setDonorType] = useState<'Individual' | 'Corporate' | 'Foundation'>('Individual');
-  const [contributionType, setContributionType] = useState<'Monetary Fund' | 'Supply Kit'>(
-    'Monetary Fund'
+  const [villages, setVillages] =
+    useState<VillageOption[]>([]);
+
+  const [disasterId, setDisasterId] = useState('');
+
+  const [reports, setReports] =
+    useState<GroundReport[]>([]);
+
+  const [filter, setFilter] =
+    useState<ReportFilter>('all');
+
+  const [optionsLoading, setOptionsLoading] =
+    useState(true);
+
+  const [reportsLoading, setReportsLoading] =
+    useState(false);
+
+  const [optionsError, setOptionsError] = useState('');
+  const [reportsError, setReportsError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const [formOpen, setFormOpen] = useState(false);
+
+  const optionsVersion = useRef(0);
+  const reportsVersion = useRef(0);
+
+  const userId = user?.id;
+  const role = user?.role;
+
+  const loadOptions = useCallback(async () => {
+    if (!userId || role !== 'citizen') return;
+
+    const version = ++optionsVersion.current;
+
+    setOptionsLoading(true);
+    setOptionsError('');
+
+    try {
+      const response =
+        await requestLiveApi<OptionsResponse>(
+          '/citizen/report-options'
+        );
+
+      if (
+        response.status !== 'success' ||
+        !Array.isArray(response.data?.disasters) ||
+        !Array.isArray(response.data?.villages)
+      ) {
+        throw new Error('Invalid reporting options.');
+      }
+
+      if (version !== optionsVersion.current) return;
+
+      const activeDisasters =
+        response.data.disasters.filter(
+          (item) => item.status === 'active'
+        );
+
+      setDisasters(activeDisasters);
+      setVillages(response.data.villages);
+
+      setDisasterId((previous) =>
+        activeDisasters.some(
+          (item) => item.id === previous
+        )
+          ? previous
+          : activeDisasters[0]?.id || ''
+      );
+
+    } catch (err) {
+      if (version !== optionsVersion.current) return;
+
+      setOptionsError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load reporting options.'
+      );
+
+    } finally {
+      if (version === optionsVersion.current) {
+        setOptionsLoading(false);
+      }
+    }
+  }, [userId, role]);
+
+  const loadReports = useCallback(async () => {
+    const version = ++reportsVersion.current;
+
+    if (!disasterId || !userId || role !== 'citizen') {
+      setReports([]);
+      setReportsLoading(false);
+      return;
+    }
+
+    setReportsLoading(true);
+    setReportsError('');
+    setReports([]);
+
+    try {
+      const result = await getGroundReports(disasterId);
+
+      if (version !== reportsVersion.current) return;
+
+      if (
+        result.some(
+          (report) => report.submitted_by !== userId
+        )
+      ) {
+        throw new Error(
+          'Unexpected report ownership. Access blocked.'
+        );
+      }
+
+      setReports(result);
+
+    } catch (err) {
+      if (version !== reportsVersion.current) return;
+
+      setReportsError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to retrieve report history.'
+      );
+
+    } finally {
+      if (version === reportsVersion.current) {
+        setReportsLoading(false);
+      }
+    }
+  }, [disasterId, userId, role]);
+
+  useEffect(() => {
+    void loadOptions();
+
+    return () => {
+      optionsVersion.current++;
+    };
+  }, [loadOptions]);
+
+  useEffect(() => {
+    void loadReports();
+
+    return () => {
+      reportsVersion.current++;
+    };
+  }, [loadReports]);
+
+  const selectedDisaster = disasters.find(
+    (item) => item.id === disasterId
   );
-  const [amountUsd, setAmountUsd] = useState('150');
-  const [supplyDescription, setSupplyDescription] = useState('');
-  const [targetFund, setTargetFund] = useState('East Godavari Rescue Boats & Fuel');
-  const [donationNotice, setDonationNotice] = useState('');
 
-  const canVerifyReports = user?.role === 'government' || user?.role === 'ngo';
+  const availableVillages = villages
+    .filter((item) => item.disaster_id === disasterId)
+    .map((item) => ({
+      id: item.id,
+      disasterId: item.disaster_id,
+      name: item.village_name,
+      district: item.district,
+      population: item.population,
+    }));
 
-  const handleReportSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!villageOrArea.trim() || !description.trim()) return;
-    submitCitizenReport({
-      reporterName: reporterName.trim() || 'Anonymous Resident',
-      villageOrArea: villageOrArea.trim(),
-      disasterType,
-      urgency,
-      description: description.trim(),
-    });
-    setVillageOrArea('');
-    setDescription('');
-    setReportNotice('Incident report submitted to emergency dispatch control.');
+  const visibleReports = reports.filter(
+    (report) =>
+      filter === 'all' || report.status === filter
+  );
+
+  const statistics = [
+    {
+      label: 'My Reports',
+      count: reports.length,
+      Icon: ClipboardList,
+      color: 'text-blue-700 bg-blue-50',
+    },
+    {
+      label: 'Pending',
+      count: reports.filter(
+        (r) => r.status === 'pending'
+      ).length,
+      Icon: Clock,
+      color: 'text-amber-700 bg-amber-50',
+    },
+    {
+      label: 'Approved',
+      count: reports.filter(
+        (r) => r.status === 'approved'
+      ).length,
+      Icon: CheckCircle2,
+      color: 'text-emerald-700 bg-emerald-50',
+    },
+    {
+      label: 'Rejected',
+      count: reports.filter(
+        (r) => r.status === 'rejected'
+      ).length,
+      Icon: XCircle,
+      color: 'text-red-700 bg-red-50',
+    },
+  ];
+
+  const handleSuccess = (report: GroundReport) => {
+    setFormOpen(false);
+    setFilter('all');
+
+    setSuccess(
+      `Report ${report.id.slice(0, 8)} submitted successfully. Awaiting government verification.`
+    );
+
+    void loadReports();
   };
 
-  const handleDonationSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    submitDonation({
-      donorName: donorName.trim() || 'Community Contributor',
-      donorType,
-      contributionType,
-      amountUsd: Math.max(10, Number(amountUsd) || 50),
-      supplyDescription:
-        contributionType === 'Supply Kit' ? supplyDescription.trim() : undefined,
-      allocatedFundTarget: targetFund,
-    });
-    setSupplyDescription('');
-    setDonationNotice('Contribution recorded in the public relief transparency ledger.');
-  };
+  if (!user || user.role !== 'citizen') {
+    return (
+      <p role="alert" className="p-5 text-red-700">
+        Citizen access required.
+      </p>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-[#0B1F3A] font-display">
-          Citizen Disaster Reporting &amp; Donation Portal
-        </h1>
-        <p className="mt-1 text-sm text-[#4A6282]">
-          Report local hazards or stranded households for immediate dispatch, and pledge verified relief funds or supply kits.
+    <div className="space-y-6 min-w-0">
+
+      <section className="rounded-xl bg-[#0B1F3A] text-white p-6">
+        <p className="text-xs font-semibold text-blue-200">
+          DISASTERLINK AI — COMMUNITY PORTAL
         </p>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Citizen Incident Report Form */}
-        <div className="lg:col-span-6 bg-white border border-[#DCE6F2] rounded-xl p-6">
-          <h2 className="text-base font-semibold text-[#0B1F3A] font-display flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-[#DC2626]" /> Submit Disaster Incident Report
-          </h2>
-          <form onSubmit={handleReportSubmit} className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">Your Name</label>
-                <input
-                  type="text"
-                  value={reporterName}
-                  onChange={(e) => setReporterName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">
-                  Village / Street / Landmark
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={villageOrArea}
-                  onChange={(e) => setVillageOrArea(e.target.value)}
-                  placeholder="e.g. Kovvur Ward 4 Bridge"
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                />
-              </div>
-            </div>
+        <h1 className="text-2xl font-bold mt-2 text-white" style={{ color: "#FFFFFF" }}>
+          Welcome, {user.fullName}
+        </h1>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">
-                  Incident Type
-                </label>
-                <select
-                  value={disasterType}
-                  onChange={(e) => setDisasterType(e.target.value as DisasterType)}
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                >
-                  <option value="Flood">Flood</option>
-                  <option value="Cyclone">Cyclone</option>
-                  <option value="Landslide">Landslide</option>
-                  <option value="Earthquake">Earthquake</option>
-                  <option value="Heatwave">Heatwave</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">
-                  Urgency Level
-                </label>
-                <select
-                  value={urgency}
-                  onChange={(e) => setUrgency(e.target.value as SeverityLevel)}
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                >
-                  <option value="Critical">Critical (Life Safety)</option>
-                  <option value="High">High</option>
-                  <option value="Moderate">Moderate</option>
-                  <option value="Low">Low</option>
-                </select>
-              </div>
-            </div>
+        <p className="text-sm text-slate-300 mt-2">
+          Submit disaster ground reports and track
+          government verification.
+        </p>
 
-            <div>
-              <label className="block text-xs font-medium text-[#334E68] mb-1">
-                Situation Details &amp; Assistance Needed
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe water level, blocked access, or number of residents needing evacuation..."
-                className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-              />
-            </div>
-
-            {reportNotice && (
-              <p className="text-xs font-medium text-[#15803D]">{reportNotice}</p>
-            )}
-
-            <button
-              type="submit"
-              className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#0B1F3A] hover:bg-[#163661] rounded-lg transition-colors"
-            >
-              Submit Emergency Report
-            </button>
-          </form>
+        <div className="flex items-center gap-2 mt-4 text-sm text-emerald-300">
+          <ShieldCheck className="w-5 h-5" />
+          Approved Citizen Account
         </div>
+      </section>
 
-        {/* Citizen & Institutional Donation Form */}
-        <div className="lg:col-span-6 bg-white border border-[#DCE6F2] rounded-xl p-6">
-          <h2 className="text-base font-semibold text-[#0B1F3A] font-display flex items-center gap-2">
-            <HeartHandshake className="w-4 h-4 text-[#2563EB]" /> Relief Fund &amp; Supply Pledge
-          </h2>
-          <form onSubmit={handleDonationSubmit} className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">Donor Name</label>
-                <input
-                  type="text"
-                  required
-                  value={donorName}
-                  onChange={(e) => setDonorName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">Donor Type</label>
-                <select
-                  value={donorType}
-                  onChange={(e) =>
-                    setDonorType(e.target.value as 'Individual' | 'Corporate' | 'Foundation')
-                  }
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                >
-                  <option value="Individual">Individual</option>
-                  <option value="Corporate">Corporate</option>
-                  <option value="Foundation">Foundation</option>
-                </select>
-              </div>
-            </div>
+      <section className="rounded-xl border border-[#DCE6F2] bg-white p-5">
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">
-                  Contribution Type
-                </label>
-                <select
-                  value={contributionType}
-                  onChange={(e) =>
-                    setContributionType(e.target.value as 'Monetary Fund' | 'Supply Kit')
-                  }
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                >
-                  <option value="Monetary Fund">Monetary Fund</option>
-                  <option value="Supply Kit">Supply Kit</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">
-                  Amount / Value (USD)
-                </label>
-                <input
-                  type="number"
-                  min="10"
-                  value={amountUsd}
-                  onChange={(e) => setAmountUsd(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                />
-              </div>
-            </div>
+        <h2 className="font-bold text-[#0B1F3A]">
+          Select Active Disaster
+        </h2>
 
-            {contributionType === 'Supply Kit' && (
-              <div>
-                <label className="block text-xs font-medium text-[#334E68] mb-1">
-                  Supply Items Description
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={supplyDescription}
-                  onChange={(e) => setSupplyDescription(e.target.value)}
-                  placeholder="e.g. 500 Blankets & 100 Water Filters"
-                  className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-                />
-              </div>
-            )}
+        <div className="flex flex-wrap gap-3 mt-4">
 
-            <div>
-              <label className="block text-xs font-medium text-[#334E68] mb-1">
-                Target Relief Allocation
-              </label>
-              <select
-                value={targetFund}
-                onChange={(e) => setTargetFund(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#DCE6F2] rounded-lg"
-              >
-                <option value="East Godavari Rescue Boats & Fuel">
-                  East Godavari Rescue Boats &amp; Fuel
-                </option>
-                <option value="Araku Valley Medical Response">
-                  Araku Valley Medical Response
-                </option>
-                <option value="Rajahmundry Shelter Food Reserve">
-                  Rajahmundry Shelter Food Reserve
-                </option>
-                <option value="Visakhapatnam Temporary Camp Power">
-                  Visakhapatnam Temporary Camp Power
-                </option>
-              </select>
-            </div>
+          <select
+            aria-label="Select active disaster"
+            value={disasterId}
+            disabled={optionsLoading || formOpen}
+            onChange={(event) => {
+              reportsVersion.current++;
+              setReports([]);
+              setReportsError('');
+              setReportsLoading(true);
+              setDisasterId(event.target.value);
+              setSuccess('');
+              setFilter('all');
+            }}
+            className="flex-1 min-w-0 border rounded-lg p-3 text-sm"
+          >
+            <option value="">
+              {optionsLoading
+                ? 'Loading disasters...'
+                : 'Select disaster'}
+            </option>
 
-            {donationNotice && (
-              <p className="text-xs font-medium text-[#15803D]">{donationNotice}</p>
-            )}
-
-            <button
-              type="submit"
-              className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors"
-            >
-              Confirm Pledge &amp; Record Contribution
-            </button>
-          </form>
-        </div>
-      </div>
-
-      {/* Incident Reports Feed & Public Donations Ledger */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 bg-white border border-[#DCE6F2] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E6EEF8]">
-            <h2 className="text-base font-semibold text-[#0B1F3A] font-display">
-              Submitted Citizen Incident Reports
-            </h2>
-          </div>
-          <div className="divide-y divide-[#E6EEF8]">
-            {citizenReports.map((rep) => (
-              <div key={rep.id} className="p-4 space-y-2 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[#0B1F3A]">
-                    {rep.villageOrArea} · {rep.disasterType}
-                  </span>
-                  <StatusText status={rep.status} />
-                </div>
-                <p className="text-[#334E68] leading-relaxed">{rep.description}</p>
-                <div className="flex items-center justify-between text-[11px] text-[#5B7290]">
-                  <span>
-                    Reported by {rep.reporterName} · {rep.submittedAt}
-                  </span>
-                  {canVerifyReports && (
-                    <select
-                      aria-label="Update incident status"
-                      value={rep.status}
-                      onChange={(e) =>
-                        updateCitizenReportStatus(
-                          rep.id,
-                          e.target.value as typeof rep.status
-                        )
-                      }
-                      className="px-2 py-1 text-[11px] bg-[#F4F8FC] border border-[#DCE6F2] rounded text-[#0B1F3A]"
-                    >
-                      <option value="Submitted">Submitted</option>
-                      <option value="Verified">Verified</option>
-                      <option value="Response Dispatched">Response Dispatched</option>
-                      <option value="Resolved">Resolved</option>
-                    </select>
-                  )}
-                </div>
-              </div>
+            {disasters.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} — {item.location}
+              </option>
             ))}
-          </div>
+          </select>
+
+          <button
+            type="button"
+            disabled={
+              optionsLoading ||
+              reportsLoading ||
+              formOpen
+            }
+            onClick={() => {
+              void loadOptions();
+              void loadReports();
+            }}
+            className="flex items-center gap-2 border rounded-lg px-4 py-2 text-sm disabled:opacity-50"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            disabled={
+              !selectedDisaster ||
+              availableVillages.length === 0 ||
+              optionsLoading ||
+              !!optionsError ||
+              formOpen
+            }
+            onClick={() => {
+              setSuccess('');
+              setFormOpen(true);
+            }}
+            className="flex items-center gap-2 bg-blue-600 text-white rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
+          >
+            <ClipboardPlus className="w-4 h-4" />
+            New Ground Report
+          </button>
+
         </div>
 
-        <div className="lg:col-span-6 bg-white border border-[#DCE6F2] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E6EEF8]">
-            <h2 className="text-base font-semibold text-[#0B1F3A] font-display">
-              Transparent Donations &amp; Fund Ledger
-            </h2>
+        {!optionsLoading &&
+          !optionsError &&
+          disasters.length === 0 && (
+          <p className="text-sm text-slate-500 mt-3">
+            No active disasters available.
+          </p>
+        )}
+
+        {selectedDisaster && (
+          <p className="text-xs text-slate-500 mt-3">
+            {availableVillages.length} registered
+            affected villages available for reporting.
+          </p>
+        )}
+
+      </section>
+
+      {(optionsError || reportsError) && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-800"
+        >
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <div>
+            {optionsError && <p>{optionsError}</p>}
+            {reportsError && <p>{reportsError}</p>}
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#E6EEF8] bg-[#F8FBFF] text-[11px] font-semibold text-[#5B7290]">
-                  <th className="py-2.5 px-4">Donor</th>
-                  <th className="py-2.5 px-3">Target Fund</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
-                  <th className="py-2.5 px-4 text-right">Status</th>
+        </div>
+      )}
+
+      {success && (
+        <div
+          role="status"
+          className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 text-sm text-emerald-800"
+        >
+          {success}
+        </div>
+      )}
+
+      <section className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+
+        {statistics.map(({ label, count, Icon, color }) => (
+          <div
+            key={label}
+            className="bg-white border border-[#DCE6F2] rounded-xl p-4"
+          >
+            <div className={`inline-flex p-2 rounded-lg ${color}`}>
+              <Icon className="w-5 h-5" />
+            </div>
+
+            <p className="text-sm text-slate-500 mt-3">
+              {label}
+            </p>
+
+            <p className="text-2xl font-bold text-[#0B1F3A]">
+              {reportsLoading || reportsError ? '—' : count}
+            </p>
+          </div>
+        ))}
+
+      </section>
+
+      <section className="bg-white border border-[#DCE6F2] rounded-xl p-5">
+
+        <div className="flex flex-wrap justify-between items-center gap-3">
+
+          <div>
+            <h2 className="font-bold text-[#0B1F3A]">
+              My Ground Reports
+            </h2>
+
+            <p className="text-xs text-slate-500 mt-1">
+              Report history for the selected disaster.
+            </p>
+          </div>
+
+          <select
+            aria-label="Filter report status"
+            value={filter}
+            onChange={(event) =>
+              setFilter(event.target.value as ReportFilter)
+            }
+            className="border rounded-lg p-2 text-sm"
+          >
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+
+        </div>
+
+        {reportsLoading ? (
+          <p className="p-6 text-sm text-slate-500">
+            Loading your reports...
+          </p>
+        ) : reportsError ? (
+          <p className="p-6 text-sm text-red-700">
+            Report history unavailable. Please refresh.
+          </p>
+        ) : visibleReports.length === 0 ? (
+          <p className="p-6 text-sm text-slate-500">
+            No matching reports for this disaster.
+          </p>
+        ) : (
+          <div className="overflow-x-auto mt-5">
+
+            <table className="w-full min-w-[850px] text-sm text-left">
+
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  {[
+                    'Report / Date',
+                    'Village',
+                    'Affected',
+                    'Injured',
+                    'Damage',
+                    'Hazard',
+                    'Status',
+                    'Verification Remarks',
+                  ].map((heading) => (
+                    <th key={heading} className="p-3">
+                      {heading}
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6EEF8] text-xs">
-                {donations.map((d) => (
-                  <tr key={d.id} className="hover:bg-[#F8FBFF]">
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-[#0B1F3A]">{d.donorName}</div>
-                      <div className="text-[11px] text-[#5B7290]">
-                        {d.donorType} · {d.contributionType}
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 text-[#334E68]">
-                      {d.allocatedFundTarget}
-                      {d.supplyDescription && (
-                        <span className="block text-[11px] text-[#5B7290]">
-                          {d.supplyDescription}
-                        </span>
+
+              <tbody>
+                {visibleReports.map((report) => (
+                  <tr key={report.id} className="border-b align-top">
+
+                    <td className="p-3">
+                      <p className="font-semibold">
+                        {report.id.slice(0, 8)}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {new Date(report.submitted_at)
+                          .toLocaleString('en-IN')}
+                      </p>
+                      {report.description && (
+                        <p className="text-xs mt-2 max-w-[220px] break-words">
+                          {report.description}
+                        </p>
                       )}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-[#0B1F3A]">
-                      ${d.amountUsd.toLocaleString()}
+
+                    <td className="p-3">
+                      {villages.find(
+                        (v) => v.id === report.village_id
+                      )?.village_name || report.village_id}
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <StatusText status={d.status} />
+
+                    <td className="p-3">
+                      {report.affected_population}
                     </td>
+
+                    <td className="p-3">
+                      {report.injured_people}
+                    </td>
+
+                    <td className="p-3">
+                      {report.infrastructure_damage}/10
+                    </td>
+
+                    <td className="p-3">
+                      {report.hazard_intensity}/10
+                    </td>
+
+                    <td className="p-3">
+                      <span className={`px-2 py-1 rounded-full text-xs font-semibold capitalize ${statusStyles[report.status]}`}>
+                        {report.status}
+                      </span>
+                    </td>
+
+                    <td className="p-3 max-w-[240px] break-words">
+                      {report.verification_notes ||
+                        (report.status === 'pending'
+                          ? 'Awaiting verification'
+                          : 'No remarks')}
+
+                      {report.verified_at && (
+                        <p className="text-xs text-slate-500 mt-2">
+                          {new Date(report.verified_at)
+                            .toLocaleString('en-IN')}
+                        </p>
+                      )}
+                    </td>
+
                   </tr>
                 ))}
               </tbody>
+
             </table>
           </div>
-        </div>
+        )}
+
+      </section>
+
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+        <strong>Government verification required.</strong>
+        <p className="mt-1">
+          Submitted reports remain pending until reviewed
+          by an authorized government officer.
+          Village severity is updated only after approval.
+        </p>
       </div>
+
+      {formOpen && selectedDisaster && (
+        <GroundReportForm
+          key={selectedDisaster.id}
+          disasterId={selectedDisaster.id}
+          disasterName={selectedDisaster.name}
+          villages={availableVillages}
+          onClose={() => setFormOpen(false)}
+          onSuccess={handleSuccess}
+          onRefreshRequired={() => {
+            setFormOpen(false);
+            void loadReports();
+          }}
+        />
+      )}
+
     </div>
   );
 };
