@@ -90,4 +90,27 @@ Linked database verification:
 
 ## Conclusion
 
-Backend authentication, approved-account authorization, disaster management, linked database retrieval and selected database security mechanisms were successfully tested. Remaining verification activities require further testing before the complete backend can be certified.
+Backend authentication, approved-account authorization, disaster management, linked database retrieval and selected database security mechanisms were successfully tested. Remaining verification activities require further testing before the complete backend can be certified.## Additional Backend Verification Results
+
+| Verification | Result |
+|---|---|
+| Pending account authentication restrictions | Passed |
+| Pending account government access prevention | Passed |
+| Pending account ground report access prevention | Passed |
+| Registration function inspection | Passed |
+| Registration trigger existence | Confirmed |
+| Ground report database constraints | 12 constraints inspected |
+| Ground report village-disaster relationships | 19/19 valid |
+| Approved report verification metadata | 12/12 valid |
+| Rejected report verification metadata | 3/3 valid |
+| Pending report metadata | 4/4 valid |
+| Approved village data consistency | 10/10 checks passed |
+
+### Outstanding Verification
+
+- Live citizen registration is blocked by the Supabase email rate limit.
+- Account approval workflow requires further testing.
+- Live citizen report submission requires isolated test records.
+- Live government approval and rejection require further testing.
+
+No existing database functions, constraints or operational records were modified during these additional checks.
