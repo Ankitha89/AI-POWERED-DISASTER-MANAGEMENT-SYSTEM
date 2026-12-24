@@ -257,6 +257,100 @@ export const LiveGovernmentDashboard: React.FC = () => {
 
       </div>
 
+
+      {/* Live Disaster and Village Summaries */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <div className={panelClass}>
+          <h2 className="font-semibold text-[#0B1F3A]">
+            Disaster Monitoring Summary
+          </h2>
+
+          <p className="text-xs text-[#5B7290] mt-1">
+            Current disaster records from the live database.
+          </p>
+
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            {[
+              {
+                label: 'Total Disasters',
+                value: disasters.length,
+                color: 'text-[#0B1F3A]',
+              },
+              {
+                label: 'Active',
+                value: activeDisasters.length,
+                color: 'text-emerald-700',
+              },
+              {
+                label: 'Other Statuses',
+                value: disasters.filter(d =>
+                  Boolean(d.status) &&
+                  d.status?.toLowerCase() !== 'active'
+                ).length,
+                color: 'text-blue-700',
+              },
+              {
+                label: 'Status Unavailable',
+                value: disasters.filter(d => !d.status).length,
+                color: 'text-slate-600',
+              },
+            ].map(item => (
+              <div key={item.label}
+                className="rounded-lg bg-[#F4F8FC] p-4">
+                <p className="text-xs text-[#5B7290]">
+                  {item.label}
+                </p>
+                <p className={`mt-1 text-2xl font-bold ${item.color}`}>
+                  {item.value}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={panelClass}>
+          <h2 className="font-semibold text-[#0B1F3A]">
+            Village Severity Summary
+          </h2>
+
+          <p className="text-xs text-[#5B7290] mt-1">
+            Recorded severity of villages linked to active disasters.
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            {[
+              { label: 'Critical', color: 'text-red-700' },
+              { label: 'High', color: 'text-orange-700' },
+              { label: 'Moderate', color: 'text-amber-700' },
+              { label: 'Low', color: 'text-emerald-700' },
+            ].map(item => (
+              <div key={item.label}
+                className="rounded-lg bg-[#F4F8FC] p-3">
+                <p className="text-xs text-[#5B7290]">
+                  {item.label}
+                </p>
+                <p className={`mt-1 text-2xl font-bold ${item.color}`}>
+                  {activeVillages.filter(v =>
+                    v.severity === item.label
+                  ).length}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-3 text-xs text-[#5B7290]">
+            Unassessed or unavailable: {
+              activeVillages.filter(v =>
+                !['Critical', 'High', 'Moderate', 'Low']
+                  .includes(v.severity ?? '')
+              ).length
+            }
+          </p>
+        </div>
+
+      </div>
+
       {/* Machine Learning Research Summary */}
 
       <MLModelSummary

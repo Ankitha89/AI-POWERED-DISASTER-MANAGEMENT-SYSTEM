@@ -854,7 +854,13 @@ export const LiveAffectedVillagesPage: React.FC = () => {
 
         ) : (
 
-          <div className="relative w-full overflow-x-auto">
+          <div className="relative w-full min-w-0 overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label="Affected villages assessment table">
+<p className="px-4 py-2 text-xs text-[#5B7290]">
+            Scroll horizontally to view all assessment columns.
+          </p>
 
             <table className="w-full min-w-[1100px] text-left border-separate border-spacing-0">
 

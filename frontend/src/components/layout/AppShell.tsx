@@ -29,8 +29,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
           onOpenNotifications={() => setNotificationsOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 w-full">
-          <div className="max-w-[1440px] mx-auto w-full">
+        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8 w-full">
+          <div className="max-w-[1440px] mx-auto w-full min-w-0">
             {children}
           </div>
         </main>

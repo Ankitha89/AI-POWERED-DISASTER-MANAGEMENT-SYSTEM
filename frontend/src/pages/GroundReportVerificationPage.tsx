@@ -586,7 +586,13 @@ import { Plus } from 'lucide-react';
   
           ) : (
   
-            <div className="overflow-x-auto">
+            <div className="w-full min-w-0 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="Ground report verification table">
+<p className="px-4 py-2 text-xs text-[#5B7290]">
+              Scroll horizontally to view report status and verification actions.
+            </p>
   
               <table className="w-full min-w-[1050px] text-sm text-left">
   

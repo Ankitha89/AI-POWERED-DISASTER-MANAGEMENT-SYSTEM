@@ -442,8 +442,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   }`}
                               />
 
-                              <span className="flex-1
-                                truncate">
+                              <span className="flex-1 min-w-0 whitespace-normal break-words leading-snug">
 
                                 {item.label}
 
