@@ -172,7 +172,7 @@ export const CitizenReportingPage: React.FC = () => {
     setReports([]);
 
     try {
-      const result = await getGroundReports(disasterId);
+      const result = await getGroundReports(disasterId, undefined, 'mine');
 
       if (version !== reportsVersion.current) return;
 

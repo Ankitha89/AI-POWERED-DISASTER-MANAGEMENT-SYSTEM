@@ -79,7 +79,15 @@ export async function requestLiveApi<T>(
       ...options,
       headers,
     }
-  );
+  ).catch((error) => {
+    if (error instanceof TypeError) {
+      throw new LiveApiError(
+        'Cannot connect to Flask backend. Check that the server is running on port 5001 and the API configuration is correct.',
+        0
+      );
+    }
+    throw error;
+  });
 
   const result = await response.json().catch(
     () => null
@@ -155,11 +163,13 @@ export const liveApi = {
 
     list: (
       disasterId: string,
-      status?: GroundReportStatus
+      status?: GroundReportStatus,
+      scope: 'all' | 'mine' = 'all'
     ) =>
       requestLiveApi<GroundReportListResponse>(
         `/disasters/${disasterId}/ground-reports` +
-        (status ? `?status=${status}` : '')
+        `?scope=${scope}` +
+        (status ? `&status=${status}` : '')
       ),
 
     submit: (

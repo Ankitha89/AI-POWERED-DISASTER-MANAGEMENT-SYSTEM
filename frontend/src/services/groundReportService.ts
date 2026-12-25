@@ -212,7 +212,8 @@ import type {
   
   export async function getGroundReports(
     disasterId: string,
-    status?: GroundReportStatus
+    status?: GroundReportStatus,
+    scope: 'all' | 'mine' = 'all'
   ): Promise<GroundReport[]> {
   
     validateId(disasterId, 'disaster ID');
@@ -229,7 +230,8 @@ import type {
     const response = (
       await liveApi.groundReports.list(
         disasterId,
-        status
+        status,
+        scope
       )
     ) as GroundReportListResponse;
   

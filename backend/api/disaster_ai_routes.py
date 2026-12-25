@@ -521,7 +521,12 @@ def retrieve_ground_reports(client, user_id, role, disaster_id):
         .eq("disaster_id", str(disaster_id))
     )
 
-    if role == "citizen":
+    scope = request.args.get("scope", "all")
+
+    if scope not in ("all", "mine"):
+        raise ValueError("Invalid report scope")
+
+    if role == "citizen" or scope == "mine":
         query = query.eq("submitted_by", str(user_id))
 
     status = request.args.get("status")

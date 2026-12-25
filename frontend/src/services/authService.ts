@@ -2,6 +2,22 @@ import { supabase } from './supabaseClient';
 import { liveApi, requestLiveApi } from './liveApi';
 import type { UserAccount } from '../types/disaster';
 
+// Demo account permitted to select either portal.
+const DUAL_PORTAL_USER_ID =
+  'bf68c120-27af-4579-9a3e-762579d0cd31';
+
+const PORTAL_SESSION_KEY = 'disasterlink.selectedPortal';
+
+function rememberPortal(
+  userId: string,
+  portal: 'government' | 'citizen'
+) {
+  sessionStorage.setItem(
+    PORTAL_SESSION_KEY,
+    `${userId}:${portal}`
+  );
+}
+
 export interface GovernmentRegistrationInput {
   fullName: string;
   organization: string;
@@ -102,7 +118,13 @@ async function getCitizenUser(): Promise<UserAccount> {
     throw new Error('Your account is not approved.');
   }
 
-  if (profile.role !== 'citizen') {
+  if (
+    profile.role !== 'citizen' &&
+    !(
+      profile.role === 'government' &&
+      user.id === DUAL_PORTAL_USER_ID
+    )
+  ) {
     throw new Error('This account is not authorized for Citizen access.');
   }
 
@@ -270,7 +292,9 @@ export const authService = {
 
     try {
 
-      return await getGovernmentUser();
+      const verified = await getGovernmentUser();
+      rememberPortal(verified.id, 'government');
+      return verified;
 
     } catch (error) {
 
@@ -300,7 +324,9 @@ export const authService = {
     }
 
     try {
-      return await getCitizenUser();
+      const verified = await getCitizenUser();
+      rememberPortal(verified.id, 'citizen');
+      return verified;
     } catch (error) {
       await supabase.auth.signOut({ scope: 'local' });
       throw error;
@@ -334,6 +360,16 @@ export const authService = {
       }
 
       if (profile.role === 'government') {
+        const selectedPortal =
+          sessionStorage.getItem(PORTAL_SESSION_KEY);
+
+        if (
+          session.user.id === DUAL_PORTAL_USER_ID &&
+          selectedPortal === `${session.user.id}:citizen`
+        ) {
+          return await getCitizenUser();
+        }
+
         return await getGovernmentUser();
       }
 
@@ -356,6 +392,8 @@ export const authService = {
   // LOGOUT
 
   async logout(): Promise<void> {
+
+    sessionStorage.removeItem(PORTAL_SESSION_KEY);
 
     const { error } =
       await supabase.auth.signOut({
