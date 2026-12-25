@@ -1,0 +1,703 @@
+{
+    "countries": [
+        "Afghanistan",
+        "Albania",
+        "Algeria",
+        "American Samoa",
+        "Angola",
+        "Argentina",
+        "Australia",
+        "Azerbaijan",
+        "Bangladesh",
+        "Belize",
+        "Benin",
+        "Bhutan",
+        "Bolivia (Plurinational State of)",
+        "Bosnia and Herzegovina",
+        "Brazil",
+        "Bulgaria",
+        "Burkina Faso",
+        "Burundi",
+        "Cambodia",
+        "Canada",
+        "Canary Islands",
+        "Chile",
+        "China",
+        "China, Hong Kong Special Administrative Region",
+        "Colombia",
+        "Comoros",
+        "Cook Islands",
+        "Costa Rica",
+        "Croatia",
+        "Cuba",
+        "C\u00f4te d\u2019Ivoire",
+        "Democratic People's Republic of Korea",
+        "Democratic Republic of the Congo",
+        "Dominica",
+        "Dominican Republic",
+        "Ecuador",
+        "El Salvador",
+        "Eritrea",
+        "Ethiopia",
+        "Fiji",
+        "France",
+        "French Polynesia",
+        "Georgia",
+        "Germany",
+        "Ghana",
+        "Greece",
+        "Grenada",
+        "Guadeloupe",
+        "Guam",
+        "Guatemala",
+        "Guinea",
+        "Haiti",
+        "Honduras",
+        "Iceland",
+        "India",
+        "Indonesia",
+        "Iran (Islamic Republic of)",
+        "Iraq",
+        "Israel",
+        "Italy",
+        "Jamaica",
+        "Japan",
+        "Kazakhstan",
+        "Kenya",
+        "Kyrgyzstan",
+        "Lao People's Democratic Republic",
+        "Libya",
+        "Madagascar",
+        "Malawi",
+        "Maldives",
+        "Mali",
+        "Mexico",
+        "Micronesia (Federated States of)",
+        "Morocco",
+        "Mozambique",
+        "Myanmar",
+        "Nepal",
+        "New Zealand",
+        "Nicaragua",
+        "Niger",
+        "Nigeria",
+        "Niue",
+        "North Macedonia",
+        "Northern Mariana Islands",
+        "Oman",
+        "Pakistan",
+        "Panama",
+        "Papua New Guinea",
+        "Peru",
+        "Philippines",
+        "Portugal",
+        "Republic of Korea",
+        "Romania",
+        "Russian Federation",
+        "Rwanda",
+        "R\u00e9union",
+        "Saint Vincent and the Grenadines",
+        "Samoa",
+        "Saudi Arabia",
+        "Senegal",
+        "Serbia",
+        "Sierra Leone",
+        "Sint Maarten (Dutch part)",
+        "Slovenia",
+        "Solomon Islands",
+        "Somalia",
+        "South Africa",
+        "Spain",
+        "Sri Lanka",
+        "Sudan",
+        "Switzerland",
+        "Taiwan (Province of China)",
+        "Tajikistan",
+        "Thailand",
+        "Togo",
+        "Tonga",
+        "Tunisia",
+        "T\u00fcrkiye",
+        "Uganda",
+        "Ukraine",
+        "United Kingdom of Great Britain and Northern Ireland",
+        "United Republic of Tanzania",
+        "United States of America",
+        "Uruguay",
+        "Vanuatu",
+        "Venezuela (Bolivarian Republic of)",
+        "Viet Nam",
+        "Wallis and Futuna Islands",
+        "Yemen",
+        "Zambia",
+        "Zimbabwe"
+    ],
+    "country_count": 131,
+    "country_disaster_records": {
+        "Afghanistan": {
+            "Earthquake": 6,
+            "Flood": 15
+        },
+        "Albania": {
+            "Earthquake": 3,
+            "Flood": 1
+        },
+        "Algeria": {
+            "Earthquake": 1,
+            "Flood": 6
+        },
+        "American Samoa": {
+            "Cyclone": 1
+        },
+        "Angola": {
+            "Flood": 1
+        },
+        "Argentina": {
+            "Earthquake": 1,
+            "Flood": 2
+        },
+        "Australia": {
+            "Fire": 5,
+            "Flood": 2
+        },
+        "Azerbaijan": {
+            "Earthquake": 2
+        },
+        "Bangladesh": {
+            "Cyclone": 9,
+            "Earthquake": 1,
+            "Flood": 5,
+            "Landslide": 3
+        },
+        "Belize": {
+            "Cyclone": 1
+        },
+        "Benin": {
+            "Flood": 1
+        },
+        "Bhutan": {
+            "Earthquake": 1
+        },
+        "Bolivia (Plurinational State of)": {
+            "Flood": 7,
+            "Landslide": 1
+        },
+        "Bosnia and Herzegovina": {
+            "Landslide": 1
+        },
+        "Brazil": {
+            "Cyclone": 1,
+            "Earthquake": 1,
+            "Fire": 2,
+            "Flood": 9
+        },
+        "Bulgaria": {
+            "Earthquake": 2
+        },
+        "Burkina Faso": {
+            "Flood": 5
+        },
+        "Burundi": {
+            "Flood": 3,
+            "Landslide": 1
+        },
+        "Cambodia": {
+            "Cyclone": 1,
+            "Flood": 2
+        },
+        "Canada": {
+            "Flood": 1
+        },
+        "Canary Islands": {
+            "Flood": 1
+        },
+        "Chile": {
+            "Earthquake": 5,
+            "Fire": 2,
+            "Flood": 1
+        },
+        "China": {
+            "Cyclone": 13,
+            "Earthquake": 54,
+            "Fire": 2,
+            "Flood": 27,
+            "Landslide": 2
+        },
+        "China, Hong Kong Special Administrative Region": {
+            "Cyclone": 3
+        },
+        "Colombia": {
+            "Earthquake": 4,
+            "Flood": 16,
+            "Landslide": 1
+        },
+        "Comoros": {
+            "Cyclone": 1,
+            "Flood": 1
+        },
+        "Cook Islands": {
+            "Cyclone": 2
+        },
+        "Costa Rica": {
+            "Earthquake": 3,
+            "Flood": 1
+        },
+        "Croatia": {
+            "Flood": 1
+        },
+        "Cuba": {
+            "Cyclone": 4
+        },
+        "C\u00f4te d\u2019Ivoire": {
+            "Flood": 2
+        },
+        "Democratic People's Republic of Korea": {
+            "Cyclone": 3,
+            "Flood": 6
+        },
+        "Democratic Republic of the Congo": {
+            "Earthquake": 1,
+            "Flood": 4
+        },
+        "Dominica": {
+            "Cyclone": 3
+        },
+        "Dominican Republic": {
+            "Cyclone": 3,
+            "Earthquake": 1,
+            "Flood": 1
+        },
+        "Ecuador": {
+            "Earthquake": 3,
+            "Fire": 1,
+            "Flood": 4
+        },
+        "El Salvador": {
+            "Cyclone": 2,
+            "Earthquake": 4,
+            "Flood": 1
+        },
+        "Eritrea": {
+            "Flood": 1
+        },
+        "Ethiopia": {
+            "Flood": 2
+        },
+        "Fiji": {
+            "Cyclone": 1
+        },
+        "France": {
+            "Earthquake": 1,
+            "Fire": 2,
+            "Flood": 4
+        },
+        "French Polynesia": {
+            "Cyclone": 1,
+            "Flood": 1
+        },
+        "Georgia": {
+            "Earthquake": 2,
+            "Flood": 1
+        },
+        "Germany": {
+            "Flood": 1
+        },
+        "Ghana": {
+            "Flood": 3
+        },
+        "Greece": {
+            "Earthquake": 5,
+            "Fire": 2,
+            "Flood": 1
+        },
+        "Grenada": {
+            "Cyclone": 1
+        },
+        "Guadeloupe": {
+            "Cyclone": 1,
+            "Earthquake": 1
+        },
+        "Guam": {
+            "Cyclone": 1
+        },
+        "Guatemala": {
+            "Cyclone": 3,
+            "Earthquake": 5,
+            "Flood": 3,
+            "Landslide": 3
+        },
+        "Guinea": {
+            "Flood": 3,
+            "Landslide": 1
+        },
+        "Haiti": {
+            "Cyclone": 13,
+            "Earthquake": 2,
+            "Flood": 12
+        },
+        "Honduras": {
+            "Cyclone": 1,
+            "Earthquake": 1,
+            "Fire": 1,
+            "Flood": 3
+        },
+        "Iceland": {
+            "Earthquake": 1
+        },
+        "India": {
+            "Cyclone": 1,
+            "Earthquake": 5,
+            "Fire": 1,
+            "Flood": 6,
+            "Landslide": 1
+        },
+        "Indonesia": {
+            "Cyclone": 1,
+            "Earthquake": 46,
+            "Flood": 24,
+            "Landslide": 4
+        },
+        "Iran (Islamic Republic of)": {
+            "Cyclone": 1,
+            "Earthquake": 22,
+            "Flood": 8
+        },
+        "Iraq": {
+            "Earthquake": 1,
+            "Flood": 1
+        },
+        "Israel": {
+            "Fire": 2
+        },
+        "Italy": {
+            "Earthquake": 6,
+            "Flood": 2,
+            "Landslide": 1
+        },
+        "Jamaica": {
+            "Cyclone": 2
+        },
+        "Japan": {
+            "Cyclone": 40,
+            "Earthquake": 20,
+            "Flood": 9
+        },
+        "Kazakhstan": {
+            "Earthquake": 1,
+            "Flood": 2
+        },
+        "Kenya": {
+            "Fire": 1,
+            "Flood": 5
+        },
+        "Kyrgyzstan": {
+            "Landslide": 1
+        },
+        "Lao People's Democratic Republic": {
+            "Cyclone": 1,
+            "Flood": 1
+        },
+        "Libya": {
+            "Flood": 1
+        },
+        "Madagascar": {
+            "Cyclone": 14,
+            "Flood": 1
+        },
+        "Malawi": {
+            "Flood": 3,
+            "Landslide": 1
+        },
+        "Maldives": {
+            "Earthquake": 1
+        },
+        "Mali": {
+            "Flood": 3
+        },
+        "Mexico": {
+            "Cyclone": 3,
+            "Earthquake": 7,
+            "Flood": 2
+        },
+        "Micronesia (Federated States of)": {
+            "Cyclone": 2
+        },
+        "Morocco": {
+            "Flood": 4
+        },
+        "Mozambique": {
+            "Cyclone": 9,
+            "Flood": 4
+        },
+        "Myanmar": {
+            "Cyclone": 3,
+            "Earthquake": 3,
+            "Flood": 2
+        },
+        "Nepal": {
+            "Earthquake": 2,
+            "Fire": 1,
+            "Flood": 14,
+            "Landslide": 1
+        },
+        "New Zealand": {
+            "Earthquake": 3
+        },
+        "Nicaragua": {
+            "Earthquake": 2,
+            "Flood": 1
+        },
+        "Niger": {
+            "Flood": 3
+        },
+        "Nigeria": {
+            "Flood": 6
+        },
+        "Niue": {
+            "Cyclone": 1
+        },
+        "North Macedonia": {
+            "Flood": 2
+        },
+        "Northern Mariana Islands": {
+            "Cyclone": 1
+        },
+        "Oman": {
+            "Cyclone": 1
+        },
+        "Pakistan": {
+            "Earthquake": 10,
+            "Flood": 17
+        },
+        "Panama": {
+            "Earthquake": 1,
+            "Flood": 4
+        },
+        "Papua New Guinea": {
+            "Earthquake": 3,
+            "Landslide": 1
+        },
+        "Peru": {
+            "Earthquake": 13,
+            "Flood": 11,
+            "Landslide": 1
+        },
+        "Philippines": {
+            "Cyclone": 82,
+            "Earthquake": 16,
+            "Flood": 17,
+            "Landslide": 7
+        },
+        "Portugal": {
+            "Cyclone": 1,
+            "Fire": 3,
+            "Flood": 1
+        },
+        "Republic of Korea": {
+            "Cyclone": 2,
+            "Earthquake": 2,
+            "Fire": 1,
+            "Flood": 1
+        },
+        "Romania": {
+            "Flood": 4
+        },
+        "Russian Federation": {
+            "Earthquake": 3,
+            "Fire": 4,
+            "Flood": 5,
+            "Landslide": 1
+        },
+        "Rwanda": {
+            "Earthquake": 1,
+            "Flood": 5,
+            "Landslide": 1
+        },
+        "R\u00e9union": {
+            "Cyclone": 1
+        },
+        "Saint Vincent and the Grenadines": {
+            "Cyclone": 1,
+            "Flood": 1
+        },
+        "Samoa": {
+            "Earthquake": 1
+        },
+        "Saudi Arabia": {
+            "Flood": 3
+        },
+        "Senegal": {
+            "Flood": 6
+        },
+        "Serbia": {
+            "Earthquake": 1
+        },
+        "Sierra Leone": {
+            "Flood": 1
+        },
+        "Sint Maarten (Dutch part)": {
+            "Cyclone": 1
+        },
+        "Slovenia": {
+            "Earthquake": 1
+        },
+        "Solomon Islands": {
+            "Earthquake": 3,
+            "Flood": 1
+        },
+        "Somalia": {
+            "Earthquake": 1,
+            "Flood": 1
+        },
+        "South Africa": {
+            "Earthquake": 1,
+            "Flood": 2
+        },
+        "Spain": {
+            "Fire": 1,
+            "Flood": 2
+        },
+        "Sri Lanka": {
+            "Cyclone": 1,
+            "Earthquake": 1,
+            "Flood": 10
+        },
+        "Sudan": {
+            "Flood": 10
+        },
+        "Switzerland": {
+            "Flood": 1
+        },
+        "Taiwan (Province of China)": {
+            "Cyclone": 8,
+            "Earthquake": 2,
+            "Flood": 1
+        },
+        "Tajikistan": {
+            "Earthquake": 4,
+            "Flood": 3
+        },
+        "Thailand": {
+            "Earthquake": 2,
+            "Flood": 5,
+            "Landslide": 1
+        },
+        "Togo": {
+            "Flood": 2
+        },
+        "Tonga": {
+            "Cyclone": 1,
+            "Earthquake": 1
+        },
+        "Tunisia": {
+            "Flood": 1
+        },
+        "T\u00fcrkiye": {
+            "Earthquake": 14,
+            "Flood": 3
+        },
+        "Uganda": {
+            "Flood": 1,
+            "Landslide": 3
+        },
+        "Ukraine": {
+            "Flood": 1
+        },
+        "United Kingdom of Great Britain and Northern Ireland": {
+            "Earthquake": 1,
+            "Flood": 1
+        },
+        "United Republic of Tanzania": {
+            "Earthquake": 2,
+            "Flood": 3
+        },
+        "United States of America": {
+            "Cyclone": 2,
+            "Earthquake": 5,
+            "Fire": 11,
+            "Flood": 6
+        },
+        "Uruguay": {
+            "Flood": 1
+        },
+        "Vanuatu": {
+            "Cyclone": 2,
+            "Earthquake": 1,
+            "Flood": 1
+        },
+        "Venezuela (Bolivarian Republic of)": {
+            "Cyclone": 1,
+            "Flood": 3
+        },
+        "Viet Nam": {
+            "Cyclone": 23,
+            "Flood": 24
+        },
+        "Wallis and Futuna Islands": {
+            "Cyclone": 1
+        },
+        "Yemen": {
+            "Cyclone": 2,
+            "Flood": 3
+        },
+        "Zambia": {
+            "Flood": 1
+        },
+        "Zimbabwe": {
+            "Cyclone": 2,
+            "Flood": 1
+        }
+    },
+    "disaster_statistics": {
+        "Cyclone": {
+            "maximum_affected_population": 16078181,
+            "maximum_reported_injuries": 55282,
+            "median_affected_population": 87148.5,
+            "median_reported_injuries": 40.0,
+            "minimum_affected_population": 27,
+            "training_records": 280
+        },
+        "Earthquake": {
+            "maximum_affected_population": 45610000,
+            "maximum_reported_injuries": 366596,
+            "median_affected_population": 11107.5,
+            "median_reported_injuries": 65.0,
+            "minimum_affected_population": 25,
+            "training_records": 320
+        },
+        "Fire": {
+            "maximum_affected_population": 10000000,
+            "maximum_reported_injuries": 2195,
+            "median_affected_population": 1917.0,
+            "median_reported_injuries": 23.0,
+            "minimum_affected_population": 12,
+            "training_records": 42
+        },
+        "Flood": {
+            "maximum_affected_population": 150000000,
+            "maximum_reported_injuries": 146000,
+            "median_affected_population": 28505.0,
+            "median_reported_injuries": 29.0,
+            "minimum_affected_population": 20,
+            "training_records": 429
+        },
+        "Landslide": {
+            "maximum_affected_population": 265760,
+            "maximum_reported_injuries": 200,
+            "median_affected_population": 1500.0,
+            "median_reported_injuries": 16.0,
+            "minimum_affected_population": 7,
+            "training_records": 37
+        }
+    },
+    "disaster_types": [
+        "Cyclone",
+        "Earthquake",
+        "Fire",
+        "Flood",
+        "Landslide"
+    ],
+    "maximum_affected_population": 150000000,
+    "minimum_affected_population": 7,
+    "training_records": 1108
+}

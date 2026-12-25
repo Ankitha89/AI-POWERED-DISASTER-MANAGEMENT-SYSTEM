@@ -26,10 +26,12 @@ METADATA_PATH = (
     "selected_injury_model_metadata.json"
 )
 
-TRAINING_PATH = (
-    BASE_DIR / "datasets" /
-    "training" / "train.csv"
+TRAINING_REFERENCE_PATH = (
+    BASE_DIR / "models" /
+    "training_reference.json"
 )
+
+EXPECTED_REFERENCE_HASH = "1b6638ebc68f0b6c1605fae0c3be34dec787568dbd9328b3868abd1abbbd0f81"
 
 EXPECTED_FEATURES = [
     "disaster_type",
@@ -283,128 +285,54 @@ def get_model_metadata():
 @lru_cache(maxsize=1)
 def _load_training_options():
 
-    if not TRAINING_PATH.is_file():
-
+    if not TRAINING_REFERENCE_PATH.is_file():
         raise ModelUnavailableError(
-            "Training reference dataset unavailable"
+            "Training reference unavailable"
         )
 
     try:
+        reference_bytes = TRAINING_REFERENCE_PATH.read_bytes()
 
-        train = pd.read_csv(
-            TRAINING_PATH
-        )
+        actual_hash = hashlib.sha256(
+            reference_bytes
+        ).hexdigest()
+
+        if actual_hash != EXPECTED_REFERENCE_HASH:
+            raise ModelUnavailableError(
+                "Training reference integrity check failed"
+            )
+
+        options = json.loads(reference_bytes)
+
+    except ModelUnavailableError:
+        raise
 
     except Exception as error:
-
         raise ModelUnavailableError(
-            "Unable to read training reference dataset"
+            "Unable to load training reference"
         ) from error
 
-    required_columns = [
-        "disaster_type",
-        "country",
-        "affected_population",
-        "injured"
-    ]
-
-    if not set(required_columns).issubset(
-        train.columns
-    ):
-
+    if options.get("training_records") != 1108:
         raise ModelUnavailableError(
-            "Invalid training reference dataset"
+            "Unexpected training reference size"
         )
 
-    if len(train) != 1108:
-
-        raise ModelUnavailableError(
-            "Unexpected training dataset size"
-        )
-
-    if train[required_columns].isna().any().any():
-
-        raise ModelUnavailableError(
-            "Incomplete training reference dataset"
-        )
-
-    if set(train["disaster_type"]) != set(
-        SUPPORTED_DISASTERS
-    ):
-
+    if options.get("disaster_types") != SUPPORTED_DISASTERS:
         raise ModelUnavailableError(
             "Unexpected disaster categories"
         )
 
-    countries = sorted(
-        train["country"].unique().tolist()
-    )
-
-    disaster_statistics = {}
-
-    for disaster, group in train.groupby(
-        "disaster_type"
-    ):
-
-        disaster_statistics[disaster] = {
-
-            "training_records": len(group),
-
-            "minimum_affected_population": int(
-                group["affected_population"].min()
-            ),
-
-            "maximum_affected_population": int(
-                group["affected_population"].max()
-            ),
-
-            "median_affected_population": float(
-                group["affected_population"].median()
-            ),
-
-            "median_reported_injuries": float(
-                group["injured"].median()
-            ),
-
-            "maximum_reported_injuries": int(
-                group["injured"].max()
-            )
-        }
-
-    country_disaster_records = {}
-
-    for (country, disaster), group in train.groupby(
-        ["country", "disaster_type"]
-    ):
-
-        country_disaster_records.setdefault(
-            country, {}
-        )[disaster] = len(group)
-
-    return {
-
-        "disaster_types": SUPPORTED_DISASTERS.copy(),
-
-        "countries": countries,
-
-        "country_count": len(countries),
-
-        "training_records": len(train),
-
-        "minimum_affected_population": int(
-            train["affected_population"].min()
-        ),
-
-        "maximum_affected_population": int(
-            train["affected_population"].max()
-        ),
-
-        "disaster_statistics": disaster_statistics,
-
-        "country_disaster_records": (
-            country_disaster_records
+    if options.get("country_count") != 131:
+        raise ModelUnavailableError(
+            "Unexpected country count"
         )
-    }
+
+    if len(options.get("countries", [])) != 131:
+        raise ModelUnavailableError(
+            "Invalid country reference"
+        )
+
+    return options
 
 
 def get_training_options():
